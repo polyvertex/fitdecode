@@ -39,6 +39,32 @@ Read a FIT file, frame by frame:
                 print(frame.name)
 
 
+Reading GPS coordinates in degrees
+----------------------------------
+
+By default, ``FitReader`` returns ``position_lat`` and ``position_long`` in FIT
+semicircles. To get decimal degrees, use the same processor as ``fitjson``
+and ``fittxt``:
+
+.. code:: python
+
+    import fitdecode
+
+    processor = fitdecode.StandardUnitsDataProcessor()
+    with fitdecode.FitReader('file.fit', processor=processor) as fit:
+        for frame in fit:
+            if (frame.frame_type == fitdecode.FIT_FRAME_DATA and
+                    frame.name == 'record'):
+                lat = frame.get_value('position_lat', fallback=None)
+                lon = frame.get_value('position_long', fallback=None)
+                if lat is not None and lon is not None:
+                    print(lat, lon)
+
+This processor also converts distance to kilometres and speed to km/h.
+Use ``frame.get_value('position_lat', raw_value=True)`` to read the original
+latitude in semicircles when the field is present.
+
+
 Command line utilities
 ----------------------
 
